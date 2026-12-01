@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wakasek Kurikulum — Pembagian Tugas Tambahan Tahunan Guru</title>
+  <!-- Memuat Tailwind CSS untuk tata letak responsif dan desain modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Memuat Google Font Inter untuk keterbacaan optimal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Pengaturan dasar dan scrollbar halus */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Gaya khusus saat mode cetak / ekspor PDF */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+
+    /* Animasi toast notifikasi */
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .toast-animate {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER / BANNER WAKASEK BIDANG KURIKULUM                              -->
+  <!-- ===================================================================== -->
+  <header class="bg-gradient-to-r from-brand-900 via-brand-800 to-indigo-900 text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center shrink-0 border border-white/20">
+            <!-- Ikon Buku & Kurikulum (Inline SVG) -->
+            <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
+                UPT SMP NEGERI 1 GANDUSARI • Wakasek Kurikulum
+              </span>
+              <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Mode Lokal Aktif
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-1">
+              Pembagian Beban Tugas Tambahan Tahunan Guru
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90 mt-0.5">
+              Pemetaan guru, jenis tugas tambahan, poin beban kerja, serta rangkuman tahunan siap unduh
+            </p>
+          </div>
+        </div>
+
+        <!-- Kontrol Tahun Ajaran & Konfigurasi Spreadsheet -->
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div class="bg-white/10 border border-white/20 rounded-xl px-3 py-2 flex items-center gap-2">
+            <label for="academicYearSelect" class="text-xs text-blue-100 font-medium whitespace-nowrap">Tahun Ajaran:</label>
+            <select id="academicYearSelect" onchange="handleAcademicYearChange()" class="bg-transparent text-white text-sm font-semibold focus:outline-none cursor-pointer">
+              <option value="2027/2028" selected class="text-slate-900">2027/2028</option>
+              <option value="2028/2029" class="text-slate-900">2028/2029</option>
+            </select>
+            <button type="button" onclick="openAddYearModal()" title="Tambah Tahun Ajaran Baru" class="ml-1 w-6 h-6 rounded-lg bg-amber-400/25 hover:bg-amber-400/40 text-amber-200 flex items-center justify-center text-sm font-bold border border-amber-300/30 transition cursor-pointer">
+              +
+            </button>
+          </div>
+
+          <button type="button" onclick="openSpreadsheetModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            <!-- Ikon Spreadsheet -->
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Backend Spreadsheet</span>
+          </button>
+
+          <button type="button" onclick="syncWithSpreadsheet()" id="btnSyncNow" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-sm font-semibold transition cursor-pointer" title="Sinkronisasi data ke/dari Spreadsheet">
+            <svg id="syncIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Sinkron</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- KONTEN UTAMA                                                          -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Ringkasan Statistik Beban Kerja (Cards) -->
+    <section aria-label="Ringkasan Statistik" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Guru Terdata</span>
+          <span class="w-9 h-9 rounded-xl bg-blue-50 text-brand-600 flex items-center justify-center font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </span>
+        </div>
+        <p id="statTotalTeachers" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">0</p>
+        <p id="statActiveAssignedTeachers" class="text-xs text-slate-500 mt-1">0 guru memiliki tugas tambahan</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Penugasan Aktif</span>
+          <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </span>
+        </div>
+        <p id="statTotalAssignments" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">0</p>
+        <p class="text-xs text-slate-500 mt-1">Pemetaan tugas tambahan tahunan</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Poin Beban Kerja</span>
+          <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+            </svg>
+          </span>
+        </div>
+        <p id="statTotalPoints" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">0</p>
+        <p id="statAvgPoints" class="text-xs text-slate-500 mt-1">Rata-rata 0.0 poin / guru bertugas</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Beban Melebihi Batas</span>
+          <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </span>
+        </div>
+        <p id="statOverloadCount" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">0</p>
+        <p class="text-xs text-slate-500 mt-1">Ambang batas ideal: maks. 12 poin</p>
+      </div>
+    </section>
+
+    <!-- Navigasi Tab Utama -->
+    <div class="bg-white rounded-2xl p-1.5 border border-slate-200/80 shadow-sm inline-flex flex-wrap gap-1.5 no-print">
+      <button type="button" id="tabBtnMapping" onclick="switchTab('mapping')" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white shadow-sm transition cursor-pointer">
+        1. Pemetaan Tugas Tambahan Guru
+      </button>
+      <button type="button" id="tabBtnMaster" onclick="switchTab('master')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer">
+        2. Master Guru & Jenis Tugas (Poin)
+      </button>
+      <button type="button" id="tabBtnSummary" onclick="switchTab('summary')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer">
+        3. Rangkuman & Unduh Laporan
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: PEMETAAN TUGAS TAMBAHAN GURU                                   -->
+    <!-- ===================================================================== -->
+    <section id="tabContentMapping" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Form Pemetaan Tugas Baru -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm h-fit no-print">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-900">Petakan Tugas Tambahan</h2>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700">Kurikulum</span>
+          </div>
+
+          <form id="assignmentForm" onsubmit="handleAssignmentSubmit(event)" class="space-y-4">
+            <div>
+              <label for="assignTeacherSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                Nama Guru *
+              </label>
+              <select id="assignTeacherSelect" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none">
+                <option value="">-- Pilih Guru --</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="assignTaskSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                Jenis Tugas Tambahan *
+              </label>
+              <select id="assignTaskSelect" required onchange="updatePreviewPoints()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none">
+                <option value="">-- Pilih Jenis Tugas --</option>
+              </select>
+            </div>
+
+            <!-- Box Pratinjau Poin Beban Kerja -->
+            <div class="rounded-xl bg-amber-50/80 border border-amber-200/80 p-3.5 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-medium text-amber-800">Poin Beban Kerja Tugas</p>
+                <p id="assignTaskDesc" class="text-[11px] text-amber-700/80 mt-0.5">Pilih tugas untuk melihat poin</p>
+              </div>
+              <div class="text-right">
+                <span id="assignTaskPointsPreview" class="text-xl font-extrabold text-amber-700">0</span>
+                <span class="block text-[10px] font-semibold uppercase text-amber-700">Poin</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="assignNotesInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                Keterangan / Rincian (Opsional)
+              </label>
+              <input id="assignNotesInput" type="text" placeholder="Contoh: Wali Kelas X IPA 1 / Pembina OSIS" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              + Simpan Pemetaan Tugas
+            </button>
+          </form>
+        </div>
+
+        <!-- Tabel Daftar Pemetaan Aktif -->
+        <div class="lg:col-span-8 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Daftar Pemetaan Tugas Tambahan</h2>
+              <p class="text-xs text-slate-500">Seluruh penugasan tahunan guru beserta bobot poin beban kerja</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2 no-print">
+              <input id="searchMappingInput" type="text" oninput="renderMappingTable()" placeholder="Cari nama guru atau tugas..." class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50/70">
+                  <th class="py-3 px-3 rounded-tl-xl">Nama Guru & NIP</th>
+                  <th class="py-3 px-3">Jenis Tugas Tambahan</th>
+                  <th class="py-3 px-3 text-center">Poin</th>
+                  <th class="py-3 px-3 text-right rounded-tr-xl no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="mappingTableBody" class="divide-y divide-slate-100 text-sm">
+                <!-- Diisi dinamis oleh JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: MASTER DATA GURU & JENIS TUGAS TAMBAHAN (POIN)                -->
+    <!-- ===================================================================== -->
+    <section id="tabContentMaster" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Kelola Data Guru -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Data Master Guru</h2>
+              <p class="text-xs text-slate-500">Tambah atau kelola daftar guru yang menerima tugas tambahan</p>
+            </div>
+            <span id="masterTeacherCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-brand-700">0 Guru</span>
+          </div>
+
+          <form id="teacherForm" onsubmit="handleTeacherSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="teacherNameInput" type="text" required placeholder="Nama Lengkap & Gelar" class="sm:col-span-5 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+            <input id="teacherNipInput" type="text" required placeholder="NIP / NUPTK" class="sm:col-span-4 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+            <input id="teacherMapelInput" type="text" required placeholder="Mapel Utama" class="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+            <button type="submit" class="sm:col-span-12 py-2 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition cursor-pointer">
+              + Tambah Data Guru
+            </button>
+          </form>
+
+          <div class="overflow-x-auto max-h-96 overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th class="py-2.5 px-3">Guru</th>
+                  <th class="py-2.5 px-3">Mapel</th>
+                  <th class="py-2.5 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="masterTeacherTableBody" class="divide-y divide-slate-100 text-sm">
+                <!-- Diisi dinamis -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Kelola Jenis Tugas Tambahan & Poin Beban Kerja -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Jenis Tugas Tambahan & Poin</h2>
+              <p class="text-xs text-slate-500">Atur bobot poin beban kerja setiap jenis tugas tahunan</p>
+            </div>
+            <span id="masterTaskCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">0 Jenis</span>
+          </div>
+
+          <form id="taskForm" onsubmit="handleTaskSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="taskNameInput" type="text" required placeholder="Nama Tugas Tambahan" class="sm:col-span-8 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+            <input id="taskPointsInput" type="number" step="0.5" min="0.5" max="50" required placeholder="Poin" class="sm:col-span-4 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+            <input id="taskDescInput" type="text" placeholder="Deskripsi singkat tugas (opsional)" class="sm:col-span-12 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+            <button type="submit" class="sm:col-span-12 py-2 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition cursor-pointer">
+              + Simpan Jenis Tugas & Poin
+            </button>
+          </form>
+
+          <div class="overflow-x-auto max-h-96 overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th class="py-2.5 px-3">Jenis Tugas</th>
+                  <th class="py-2.5 px-3 text-center">Poin</th>
+                  <th class="py-2.5 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="masterTaskTableBody" class="divide-y divide-slate-100 text-sm">
+                <!-- Diisi dinamis -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: RANGKUMAN TUGAS TAMBAHAN & POIN YANG BISA DIUNDUH              -->
+    <!-- ===================================================================== -->
+    <section id="tabContentSummary" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm print-shadow-none">
+        <!-- Header Rangkuman & Tombol Unduh -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-slate-200">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">
+              Rekapitulasi Resmi Kurikulum
+            </span>
+            <h2 id="summaryTitle" class="text-lg sm:text-xl font-bold text-slate-900 mt-2">
+              Rangkuman Tugas Tambahan & Poin Beban Kerja Guru
+            </h2>
+            <p id="summarySubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              UPT SMP NEGERI 1 GANDUSARI • Tahun Ajaran 2027/2028 • Diakumulasi per guru berdasarkan pemetaan tugas tambahan aktif
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 no-print">
+            <button type="button" onclick="downloadSummaryCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              <!-- Ikon Unduh CSV / Excel -->
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Unduh CSV (Excel/Sheets)</span>
+            </button>
+
+            <button type="button" onclick="downloadSummaryJSON()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Unduh JSON</span>
+            </button>
+
+            <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-sm font-semibold transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              <span>Cetak / PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabel Rangkuman Per Guru -->
+        <div class="overflow-x-auto mt-5">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50">
+                <th class="py-3 px-3 rounded-tl-xl">No</th>
+                <th class="py-3 px-3">Nama Guru & Mapel</th>
+                <th class="py-3 px-3">Rincian Tugas Tambahan</th>
+                <th class="py-3 px-3 text-center">Poin Per Tugas</th>
+                <th class="py-3 px-3 text-center">Jumlah Tugas</th>
+                <th class="py-3 px-3 text-center">Total Poin</th>
+                <th class="py-3 px-3 text-center rounded-tr-xl">Status Beban</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Diisi dinamis -->
+            </tbody>
+            <tfoot id="summaryTableFooter" class="border-t-2 border-slate-300 bg-slate-50/90 font-bold text-slate-900">
+              <!-- Total keseluruhan -->
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL TAMBAH TAHUN AJARAN BARU                                        -->
+  <!-- ===================================================================== -->
+  <div id="addYearModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Tambah Tahun Ajaran</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Tambahkan tahun ajaran baru untuk perencanaan beban tugas guru</p>
+        </div>
+        <button type="button" onclick="closeAddYearModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="addYearForm" onsubmit="handleAddYearSubmit(event)" class="space-y-4">
+        <div>
+          <label for="newAcademicYearInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+            Format Tahun Ajaran (YYYY/YYYY) *
+          </label>
+          <input id="newAcademicYearInput" type="text" required pattern="^\d{4}/\d{4}$" placeholder="Contoh: 2028/2029" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+          <p id="suggestedYearHint" class="text-xs text-slate-500 mt-1.5"></p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeAddYearModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer">
+            + Tambahkan & Aktifkan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL EDIT JENIS TUGAS TAMBAHAN                                       -->
+  <!-- ===================================================================== -->
+  <div id="editTaskModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Edit Jenis Tugas Tambahan</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Perbarui nama, bobot poin, atau keterangan tugas</p>
+        </div>
+        <button type="button" onclick="closeEditTaskModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="editTaskForm" onsubmit="handleEditTaskSubmit(event)" class="space-y-3.5">
+        <input type="hidden" id="editTaskIdInput" />
+
+        <div>
+          <label for="editTaskNameInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+            Nama Jenis Tugas *
+          </label>
+          <input id="editTaskNameInput" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+        </div>
+
+        <div>
+          <label for="editTaskPointsInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+            Poin Beban Kerja *
+          </label>
+          <input id="editTaskPointsInput" type="number" step="0.5" min="0" max="50" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+        </div>
+
+        <div>
+          <label for="editTaskDescInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+            Keterangan / Deskripsi
+          </label>
+          <input id="editTaskDescInput" type="text" placeholder="Deskripsi singkat tugas (opsional)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeEditTaskModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer">
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL KONFIGURASI BACKEND SPREADSHEET (GOOGLE SHEETS APPS SCRIPT)     -->
+  <!-- ===================================================================== -->
+  <div id="spreadsheetModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Integrasi Backend Google Spreadsheet</h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Hubungkan aplikasi kurikulum ini ke Google Sheets melalui Google Apps Script Web App URL
+          </p>
+        </div>
+        <button type="button" onclick="closeSpreadsheetModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <label for="sheetWebAppUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          URL Google Apps Script Web App
+        </label>
+        <input id="sheetWebAppUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+        <p class="text-xs text-slate-500">
+          Jika dikosongkan, aplikasi tetap berjalan penuh menggunakan penyimpanan lokal peramban (<code class="bg-slate-100 px-1.5 py-0.5 rounded">localStorage</code>) dan tetap mendukung unduh CSV/JSON/PDF.
+        </p>
+      </div>
+
+      <!-- Panduan Singkat Script Spreadsheet -->
+      <div class="rounded-xl bg-slate-900 text-slate-100 p-4 text-xs space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-emerald-400">Contoh Kode Google Apps Script (Code.gs)</span>
+          <button type="button" onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium cursor-pointer">
+            Salin Script
+          </button>
+        </div>
+        <pre id="appsScriptCodeBlock" class="overflow-x-auto text-[11px] leading-relaxed text-slate-200 select-all">function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('DataKurikulum') || ss.insertSheet('DataKurikulum');
+  const raw = sheet.getRange('A1').getValue();
+  return ContentService.createTextOutput(raw || JSON.stringify({ ok: true, payload: null }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('DataKurikulum') || ss.insertSheet('DataKurikulum');
+  sheet.getRange('A1').setValue(e.postData.contents);
+  return ContentService.createTextOutput(JSON.stringify({ status: 'saved', timestamp: new Date().toISOString() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeSpreadsheetModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+          Batal
+        </button>
+        <button type="button" onclick="saveSpreadsheetConfig()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
+          Simpan & Hubungkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFIKASI (PENGGANTI ALERT)                                    -->
+  <!-- ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: LOGIKA APLIKASI, STATE, SPREADSHEET & UNDUH LAPORAN       -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Konstanta & Konfigurasi Aplikasi Kurikulum
+     */
+    const SCHOOL_NAME = 'UPT SMP NEGERI 1 GANDUSARI';
+    const STORAGE_KEY = 'kurikulum_tugas_tambahan_v2';
+    const START_ACADEMIC_YEAR = '2027/2028';
+    const IDEAL_MAX_POINTS = 12.0; // Ambang batas poin beban kerja ideal per tahun ajaran
+
+    /**
+     * Data awal (seed) untuk memudahkan Wakasek Kurikulum langsung mencoba
+     */
+    const DEFAULT_STATE = {
+      schoolName: SCHOOL_NAME,
+      academicYear: START_ACADEMIC_YEAR,
+      academicYears: ['2027/2028', '2028/2029'],
+      sheetWebAppUrl: '',
+      lastSyncedAt: null,
+      teachers: [
+        { id: 'g-1', name: 'Drs. Bambang Sutrisno, M.Pd.', nip: '197504122005011004', subject: 'Matematika' },
+        { id: 'g-2', name: 'Siti Rahmawati, S.Pd., M.Si.', nip: '198208192008012009', subject: 'Biologi' },
+        { id: 'g-3', name: 'Ahmad Fauzi, S.Kom.', nip: '198811032012011002', subject: 'Informatika' },
+        { id: 'g-4', name: 'Nurul Hidayah, S.Pd.', nip: '199002252015032006', subject: 'Bahasa Indonesia' },
+        { id: 'g-5', name: 'Hendra Wijaya, S.Pd.', nip: '198506102010011011', subject: 'Pendidikan Jasmani' },
+        { id: 'g-6', name: 'Dewi Kartika, S.Pd.', nip: '199309142019022003', subject: 'Bahasa Inggris' }
+      ],
+      tasks: [
+        { id: 't-1', name: 'Wali Kelas', points: 4.0, description: 'Pembimbingan kelas, administrasi rapor, dan koordinasi orang tua' },
+        { id: 't-2', name: 'Kepala Laboratorium / Bengkel', points: 5.0, description: 'Pengelolaan inventaris, jadwal praktikum, dan keselamatan lab' },
+        { id: 't-3', name: 'Pembina OSIS / MPK', points: 4.5, description: 'Pendampingan program kerja kesiswaan dan kepemimpinan siswa' },
+        { id: 't-4', name: 'Koordinator P5 / Projek Profil', points: 6.0, description: 'Perencanaan alur projek, sinkronisasi modul, dan gelar karya' },
+        { id: 't-5', name: 'Koordinator Perpustakaan / Literasi', points: 4.0, description: 'Pengembangan koleksi, budaya baca, dan repositori literasi' },
+        { id: 't-6', name: 'Pembina Ekstrakurikuler', points: 3.0, description: 'Pembinaan rutin dan keikutsertaan lomba/kompetisi siswa' }
+      ],
+      assignments: [
+        { id: 'a-1', academicYear: '2027/2028', teacherId: 'g-1', taskId: 't-1', notes: 'Wali Kelas VII A' },
+        { id: 'a-2', academicYear: '2027/2028', teacherId: 'g-1', taskId: 't-4', notes: 'Koordinator P5 Kelas VII' },
+        { id: 'a-3', academicYear: '2027/2028', teacherId: 'g-2', taskId: 't-2', notes: 'Kepala Lab IPA & Sains' },
+        { id: 'a-4', academicYear: '2027/2028', teacherId: 'g-2', taskId: 't-1', notes: 'Wali Kelas VIII B' },
+        { id: 'a-5', academicYear: '2027/2028', teacherId: 'g-3', taskId: 't-2', notes: 'Kepala Lab Komputer & Jaringan' },
+        { id: 'a-6', academicYear: '2027/2028', teacherId: 'g-4', taskId: 't-3', notes: 'Pembina OSIS Tahun Ajaran Aktif' },
+        { id: 'a-7', academicYear: '2027/2028', teacherId: 'g-5', taskId: 't-6', notes: 'Pembina Ekstra Futsal & Atletik' },
+        { id: 'a-8', academicYear: '2027/2028', teacherId: 'g-6', taskId: 't-5', notes: 'Koordinator Gerakan Literasi Sekolah' }
+      ]
+    };
+
+    let appState = loadInitialState();
+
+    /**
+     * Memeriksa apakah tahun ajaran >= 2027/2028
+     */
+    function isValidFromStartYear(yearStr) {
+      const startYear = parseInt(String(yearStr || '').split('/')[0], 10) || 0;
+      return startYear >= 2027;
+    }
+
+    /**
+     * Memuat state dari localStorage dengan penanganan error aman dan pembersihan tahun ajaran lama
+     */
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('kurikulum_tugas_tambahan_v1');
+        if (!raw) return structuredCloneSafe(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+
+        const rawYears = Array.isArray(parsed.academicYears) && parsed.academicYears.length > 0
+          ? parsed.academicYears.filter(isValidFromStartYear)
+          : [];
+        const years = sortAcademicYears(rawYears.length > 0 ? rawYears : DEFAULT_STATE.academicYears);
+
+        const activeYear = isValidFromStartYear(parsed.academicYear)
+          ? parsed.academicYear
+          : years[0] || START_ACADEMIC_YEAR;
+
+        if (!years.includes(activeYear)) {
+          years.push(activeYear);
+        }
+
+        const rawAssignments = Array.isArray(parsed.assignments)
+          ? parsed.assignments.map((a) => ({
+              ...a,
+              academicYear: isValidFromStartYear(a.academicYear) ? a.academicYear : START_ACADEMIC_YEAR
+            }))
+          : structuredCloneSafe(DEFAULT_STATE.assignments);
+
+        return {
+          schoolName: parsed.schoolName || SCHOOL_NAME,
+          academicYear: activeYear,
+          academicYears: sortAcademicYears(years),
+          sheetWebAppUrl: parsed.sheetWebAppUrl || '',
+          lastSyncedAt: parsed.lastSyncedAt || null,
+          teachers: Array.isArray(parsed.teachers) ? parsed.teachers : structuredCloneSafe(DEFAULT_STATE.teachers),
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : structuredCloneSafe(DEFAULT_STATE.tasks),
+          assignments: rawAssignments
+        };
+      } catch (err) {
+        console.error('Gagal memuat state lokal:', err);
+        return structuredCloneSafe(DEFAULT_STATE);
+      }
+    }
+
+    /**
+     * Mengurutkan daftar tahun ajaran secara kronologis mulai dari 2027/2028
+     */
+    function sortAcademicYears(years) {
+      return [...new Set((years || []).filter(isValidFromStartYear))].sort((a, b) => {
+        const startA = parseInt(String(a).split('/')[0], 10) || 0;
+        const startB = parseInt(String(b).split('/')[0], 10) || 0;
+        return startA - startB;
+      });
+    }
+
+    /**
+     * Menyarankan tahun ajaran berikutnya berdasarkan tahun ajaran tertinggi saat ini
+     */
+    function getNextSuggestedAcademicYear() {
+      const sorted = sortAcademicYears(appState.academicYears || DEFAULT_STATE.academicYears);
+      const lastYear = sorted[sorted.length - 1] || START_ACADEMIC_YEAR;
+      const parts = lastYear.split('/');
+      const nextStart = parseInt(parts[1] || parts[0], 10) || 2028;
+      return `${nextStart}/${nextStart + 1}`;
+    }
+
+    /**
+     * Membuka & menutup modal tambah tahun ajaran baru
+     */
+    function openAddYearModal() {
+      const suggested = getNextSuggestedAcademicYear();
+      const input = document.getElementById('newAcademicYearInput');
+      const hint = document.getElementById('suggestedYearHint');
+      if (input) input.value = suggested;
+      if (hint) hint.textContent = `Saran tahun ajaran berikutnya: ${suggested}`;
+      document.getElementById('addYearModal')?.classList.remove('hidden');
+      input?.focus();
+    }
+
+    function closeAddYearModal() {
+      document.getElementById('addYearModal')?.classList.add('hidden');
+      document.getElementById('addYearForm')?.reset();
+    }
+
+    /**
+     * Menambahkan tahun ajaran baru ke daftar dan mengaktifkannya
+     */
+    function handleAddYearSubmit(event) {
+      event.preventDefault();
+      const inputVal = document.getElementById('newAcademicYearInput').value.trim();
+      const match = inputVal.match(/^(\d{4})\/(\d{4})$/);
+
+      if (!match) {
+        showToast('Gunakan format tahun ajaran YYYY/YYYY, contoh: 2028/2029.', 'warning');
+        return;
+      }
+
+      const startYear = parseInt(match[1], 10);
+      const endYear = parseInt(match[2], 10);
+
+      if (startYear < 2027) {
+        showToast('Tahun ajaran dimulai minimal dari 2027/2028.', 'warning');
+        return;
+      }
+
+      if (endYear !== startYear + 1) {
+        showToast('Tahun akhir harus satu tahun setelah tahun awal (contoh: 2028/2029).', 'warning');
+        return;
+      }
+
+      const formattedYear = `${startYear}/${endYear}`;
+      const currentYears = sortAcademicYears(appState.academicYears || DEFAULT_STATE.academicYears);
+
+      if (!currentYears.includes(formattedYear)) {
+        currentYears.push(formattedYear);
+      }
+
+      appState.academicYears = sortAcademicYears(currentYears);
+      appState.academicYear = formattedYear;
+      saveStateLocally();
+      closeAddYearModal();
+      renderAll();
+      showToast(`Tahun ajaran ${formattedYear} ditambahkan dan diaktifkan.`);
+    }
+
+    /**
+     * Menyimpan state ke localStorage
+     */
+    function saveStateLocally() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Gagal menyimpan ke localStorage:', err);
+        showToast('Gagal menyimpan data lokal. Periksa kapasitas penyimpanan.', 'error');
+      }
+    }
+
+    /**
+     * Kloning objek aman tanpa ketergantungan lingkungan
+     */
+    function structuredCloneSafe(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    /**
+     * Menampilkan notifikasi toast ramah pengguna
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colorClass =
+        type === 'error'
+          ? 'bg-rose-600 text-white border-rose-700'
+          : type === 'warning'
+          ? 'bg-amber-600 text-white border-amber-700'
+          : 'bg-slate-900 text-white border-slate-700';
+
+      toast.className = `toast-animate pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2.5 max-w-sm ${colorClass}`;
+      toast.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => toast.remove(), 200);
+      }, 3200);
+    }
+
+    /**
+     * Escape karakter HTML untuk mencegah XSS
+     */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * Mendapatkan data penugasan untuk tahun ajaran aktif yang dilengkapi info guru & tugas
+     */
+    function getEnrichedAssignments() {
+      const year = appState.academicYear;
+      return appState.assignments
+        .filter((a) => a.academicYear === year)
+        .map((a) => {
+          const teacher = appState.teachers.find((g) => g.id === a.teacherId);
+          const task = appState.tasks.find((t) => t.id === a.taskId);
+          return {
+            ...a,
+            teacherName: teacher ? teacher.name : 'Guru Tidak Ditemukan',
+            teacherNip: teacher ? teacher.nip : '-',
+            teacherSubject: teacher ? teacher.subject : '-',
+            taskName: task ? task.name : 'Tugas Dihapus',
+            taskPoints: task ? Number(task.points) : 0,
+            taskDescription: task ? task.description : ''
+          };
+        });
+    }
+
+    /**
+     * Menghitung rangkuman akumulasi poin per guru pada tahun ajaran aktif
+     */
+    function buildTeacherSummary() {
+      const enriched = getEnrichedAssignments();
+
+      return appState.teachers.map((teacher) => {
+        const teacherItems = enriched.filter((item) => item.teacherId === teacher.id);
+        const totalPoints = teacherItems.reduce((sum, item) => sum + Number(item.taskPoints || 0), 0);
+
+        let statusLabel = 'Belum Ada Tugas';
+        let statusClass = 'bg-slate-100 text-slate-600 border-slate-200';
+
+        if (teacherItems.length > 0 && totalPoints <= IDEAL_MAX_POINTS) {
+          statusLabel = 'Ideal / Proporsional';
+          statusClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        } else if (totalPoints > IDEAL_MAX_POINTS) {
+          statusLabel = 'Melebihi Batas (>12 Poin)';
+          statusClass = 'bg-rose-50 text-rose-700 border-rose-200';
+        }
+
+        return {
+          teacherId: teacher.id,
+          teacherName: teacher.name,
+          nip: teacher.nip,
+          subject: teacher.subject,
+          assignments: teacherItems,
+          taskCount: teacherItems.length,
+          totalPoints: Number(totalPoints.toFixed(1)),
+          statusLabel,
+          statusClass
+        };
+      });
+    }
+
+    /**
+     * Merender seluruh tampilan antarmuka
+     */
+    function renderAll() {
+      const yearSelect = document.getElementById('academicYearSelect');
+      const years = sortAcademicYears(appState.academicYears || DEFAULT_STATE.academicYears);
+      appState.academicYears = years;
+      yearSelect.innerHTML = years
+        .map((yr) => `<option value="${escapeHtml(yr)}" class="text-slate-900">${escapeHtml(yr)}</option>`)
+        .join('');
+      yearSelect.value = appState.academicYear;
+      updateSyncBadge();
+      renderStatistics();
+      populateFormSelects();
+      renderMappingTable();
+      renderMasterTables();
+      renderSummaryTable();
+    }
+
+    /**
+     * Memperbarui badge status koneksi Spreadsheet
+     */
+    function updateSyncBadge() {
+      const badge = document.getElementById('syncStatusBadge');
+      if (appState.sheetWebAppUrl) {
+        const timeText = appState.lastSyncedAt
+          ? `Sync ${new Date(appState.lastSyncedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`
+          : 'Sheets Terhubung';
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-100 border border-emerald-300/40';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-300"></span>${escapeHtml(timeText)}`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-100 border border-amber-300/30';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-300"></span>Mode Lokal Aktif`;
+      }
+    }
+
+    /**
+     * Merender kartu statistik beban kerja
+     */
+    function renderStatistics() {
+      const summary = buildTeacherSummary();
+      const totalTeachers = summary.length;
+      const activeTeachers = summary.filter((s) => s.taskCount > 0);
+      const totalAssignments = summary.reduce((sum, s) => sum + s.taskCount, 0);
+      const totalPoints = summary.reduce((sum, s) => sum + s.totalPoints, 0);
+      const overloadCount = summary.filter((s) => s.totalPoints > IDEAL_MAX_POINTS).length;
+      const avgPoints = activeTeachers.length > 0 ? (totalPoints / activeTeachers.length).toFixed(1) : '0.0';
+
+      document.getElementById('statTotalTeachers').textContent = totalTeachers;
+      document.getElementById('statActiveAssignedTeachers').textContent = `${activeTeachers.length} guru memiliki tugas tambahan`;
+      document.getElementById('statTotalAssignments').textContent = totalAssignments;
+      document.getElementById('statTotalPoints').textContent = Number(totalPoints.toFixed(1));
+      document.getElementById('statAvgPoints').textContent = `Rata-rata ${avgPoints} poin / guru bertugas`;
+      document.getElementById('statOverloadCount').textContent = overloadCount;
+    }
+
+    /**
+     * Mengisi pilihan dropdown pada form pemetaan tugas
+     */
+    function populateFormSelects() {
+      const teacherSelect = document.getElementById('assignTeacherSelect');
+      const taskSelect = document.getElementById('assignTaskSelect');
+
+      const currentTeacherVal = teacherSelect.value;
+      const currentTaskVal = taskSelect.value;
+
+      teacherSelect.innerHTML = '<option value="">-- Pilih Guru --</option>';
+      appState.teachers.forEach((g) => {
+        const opt = document.createElement('option');
+        opt.value = g.id;
+        opt.textContent = `${g.name} (${g.subject})`;
+        teacherSelect.appendChild(opt);
+      });
+
+      taskSelect.innerHTML = '<option value="">-- Pilih Jenis Tugas --</option>';
+      appState.tasks.forEach((t) => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = `${t.name} — ${Number(t.points).toFixed(1)} Poin`;
+        taskSelect.appendChild(opt);
+      });
+
+      if (appState.teachers.some((g) => g.id === currentTeacherVal)) {
+        teacherSelect.value = currentTeacherVal;
+      }
+      if (appState.tasks.some((t) => t.id === currentTaskVal)) {
+        taskSelect.value = currentTaskVal;
+      }
+
+      updatePreviewPoints();
+    }
+
+    /**
+     * Memperbarui pratinjau poin ketika jenis tugas dipilih
+     */
+    function updatePreviewPoints() {
+      const taskId = document.getElementById('assignTaskSelect').value;
+      const previewEl = document.getElementById('assignTaskPointsPreview');
+      const descEl = document.getElementById('assignTaskDesc');
+
+      const task = appState.tasks.find((t) => t.id === taskId);
+      if (!task) {
+        previewEl.textContent = '0';
+        descEl.textContent = 'Pilih tugas untuk melihat poin';
+        return;
+      }
+
+      previewEl.textContent = Number(task.points).toFixed(1);
+      descEl.textContent = task.description || 'Tugas tambahan tahunan guru';
+    }
+
+    /**
+     * Menangani submit form pemetaan tugas baru
+     */
+    function handleAssignmentSubmit(event) {
+      event.preventDefault();
+      const teacherId = document.getElementById('assignTeacherSelect').value;
+      const taskId = document.getElementById('assignTaskSelect').value;
+      const notes = document.getElementById('assignNotesInput').value.trim();
+
+      if (!teacherId || !taskId) {
+        showToast('Harap pilih guru dan jenis tugas tambahan terlebih dahulu.', 'warning');
+        return;
+      }
+
+      // Cek apakah tugas yang sama sudah dipetakan ke guru yang sama di tahun ajaran ini
+      const duplicate = appState.assignments.some(
+        (a) => a.academicYear === appState.academicYear && a.teacherId === teacherId && a.taskId === taskId && (!notes || a.notes === notes)
+      );
+
+      if (duplicate) {
+        showToast('Tugas tambahan ini sudah dipetakan kepada guru tersebut.', 'warning');
+        return;
+      }
+
+      appState.assignments.push({
+        id: 'a-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        academicYear: appState.academicYear,
+        teacherId,
+        taskId,
+        notes
+      });
+
+      saveStateLocally();
+      document.getElementById('assignNotesInput').value = '';
+      renderAll();
+      showToast('Pemetaan tugas tambahan berhasil disimpan.');
+    }
+
+    /**
+     * Menghapus item pemetaan tugas
+     */
+    function deleteAssignment(assignmentId) {
+      appState.assignments = appState.assignments.filter((a) => a.id !== assignmentId);
+      saveStateLocally();
+      renderAll();
+      showToast('Pemetaan tugas dihapus.');
+    }
+
+    /**
+     * Merender tabel pemetaan tugas tambahan
+     */
+    function renderMappingTable() {
+      const tbody = document.getElementById('mappingTableBody');
+      const searchQuery = (document.getElementById('searchMappingInput')?.value || '').toLowerCase().trim();
+
+      const list = getEnrichedAssignments().filter((item) => {
+        const matchesSearch =
+          !searchQuery ||
+          item.teacherName.toLowerCase().includes(searchQuery) ||
+          item.taskName.toLowerCase().includes(searchQuery) ||
+          (item.notes && item.notes.toLowerCase().includes(searchQuery));
+        return matchesSearch;
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-10 px-4 text-center text-slate-500">
+              Belum ada data pemetaan tugas tambahan yang sesuai pencarian pada Tahun Ajaran ${escapeHtml(appState.academicYear)}.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list
+        .map(
+          (item) => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3">
+              <div class="font-semibold text-slate-900">${escapeHtml(item.teacherName)}</div>
+              <div class="text-xs text-slate-500">NIP: ${escapeHtml(item.teacherNip)} • ${escapeHtml(item.teacherSubject)}</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-medium text-slate-800">${escapeHtml(item.taskName)}</div>
+              ${item.notes ? `<div class="text-xs text-brand-700 mt-0.5">${escapeHtml(item.notes)}</div>` : ''}
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold text-xs">
+                ${Number(item.taskPoints).toFixed(1)}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-right no-print">
+              <button type="button" onclick="deleteAssignment('${escapeHtml(item.id)}')" class="text-xs font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+                Hapus
+              </button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    /**
+     * Menangani tambah data guru baru
+     */
+    function handleTeacherSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('teacherNameInput').value.trim();
+      const nip = document.getElementById('teacherNipInput').value.trim();
+      const subject = document.getElementById('teacherMapelInput').value.trim();
+
+      if (!name || !nip || !subject) return;
+
+      appState.teachers.push({
+        id: 'g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name,
+        nip,
+        subject
+      });
+
+      saveStateLocally();
+      document.getElementById('teacherForm').reset();
+      renderAll();
+      showToast(`Guru "${name}" berhasil ditambahkan.`);
+    }
+
+    /**
+     * Menghapus guru beserta pemetaan terkait
+     */
+    function deleteTeacher(teacherId) {
+      const teacher = appState.teachers.find((g) => g.id === teacherId);
+      appState.teachers = appState.teachers.filter((g) => g.id !== teacherId);
+      appState.assignments = appState.assignments.filter((a) => a.teacherId !== teacherId);
+      saveStateLocally();
+      renderAll();
+      showToast(`Data guru ${teacher ? teacher.name : ''} dihapus.`);
+    }
+
+    /**
+     * Menangani tambah jenis tugas tambahan & poin beban kerja
+     */
+    function handleTaskSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('taskNameInput').value.trim();
+      const points = parseFloat(document.getElementById('taskPointsInput').value);
+      const description = document.getElementById('taskDescInput').value.trim();
+
+      if (!name || isNaN(points) || points <= 0) {
+        showToast('Masukkan nama tugas dan poin beban kerja yang valid.', 'warning');
+        return;
+      }
+
+      appState.tasks.push({
+        id: 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name,
+        points: Number(points.toFixed(1)),
+        description
+      });
+
+      saveStateLocally();
+      document.getElementById('taskForm').reset();
+      renderAll();
+      showToast(`Jenis tugas "${name}" (${points.toFixed(1)} poin) ditambahkan.`);
+    }
+
+    /**
+     * Mengubah poin tugas tambahan secara langsung
+     */
+    function updateTaskPoints(taskId, newPointsStr) {
+      const parsed = parseFloat(newPointsStr);
+      if (isNaN(parsed) || parsed < 0) {
+        showToast('Poin harus berupa angka positif.', 'warning');
+        renderMasterTables();
+        return;
+      }
+
+      const task = appState.tasks.find((t) => t.id === taskId);
+      if (task) {
+        task.points = Number(parsed.toFixed(1));
+        saveStateLocally();
+        renderAll();
+        showToast(`Poin "${task.name}" diperbarui menjadi ${task.points.toFixed(1)}.`);
+      }
+    }
+
+    /**
+     * Membuka modal edit untuk jenis tugas tambahan tertentu
+     */
+    function openEditTaskModal(taskId) {
+      const task = appState.tasks.find((t) => t.id === taskId);
+      if (!task) {
+        showToast('Jenis tugas tidak ditemukan.', 'warning');
+        return;
+      }
+
+      document.getElementById('editTaskIdInput').value = task.id;
+      document.getElementById('editTaskNameInput').value = task.name;
+      document.getElementById('editTaskPointsInput').value = Number(task.points).toFixed(1);
+      document.getElementById('editTaskDescInput').value = task.description || '';
+      document.getElementById('editTaskModal').classList.remove('hidden');
+    }
+
+    /**
+     * Menutup modal edit jenis tugas tambahan
+     */
+    function closeEditTaskModal() {
+      document.getElementById('editTaskModal').classList.add('hidden');
+      document.getElementById('editTaskForm').reset();
+    }
+
+    /**
+     * Menyimpan hasil perubahan pada modal edit jenis tugas tambahan
+     */
+    function handleEditTaskSubmit(event) {
+      event.preventDefault();
+      const taskId = document.getElementById('editTaskIdInput').value;
+      const name = document.getElementById('editTaskNameInput').value.trim();
+      const points = parseFloat(document.getElementById('editTaskPointsInput').value);
+      const description = document.getElementById('editTaskDescInput').value.trim();
+
+      if (!name || isNaN(points) || points < 0) {
+        showToast('Nama tugas dan poin beban kerja harus valid.', 'warning');
+        return;
+      }
+
+      const task = appState.tasks.find((t) => t.id === taskId);
+      if (!task) {
+        showToast('Data tugas tidak ditemukan.', 'error');
+        return;
+      }
+
+      task.name = name;
+      task.points = Number(points.toFixed(1));
+      task.description = description;
+
+      saveStateLocally();
+      closeEditTaskModal();
+      renderAll();
+      showToast(`Jenis tugas "${task.name}" berhasil diperbarui.`);
+    }
+
+    /**
+     * Menghapus jenis tugas tambahan
+     */
+    function deleteTask(taskId) {
+      appState.tasks = appState.tasks.filter((t) => t.id !== taskId);
+      appState.assignments = appState.assignments.filter((a) => a.taskId !== taskId);
+      saveStateLocally();
+      renderAll();
+      showToast('Jenis tugas tambahan dihapus.');
+    }
+
+    /**
+     * Merender tabel master guru & jenis tugas
+     */
+    function renderMasterTables() {
+      document.getElementById('masterTeacherCountBadge').textContent = `${appState.teachers.length} Guru`;
+      document.getElementById('masterTaskCountBadge').textContent = `${appState.tasks.length} Jenis`;
+
+      const teacherBody = document.getElementById('masterTeacherTableBody');
+      teacherBody.innerHTML = appState.teachers.length
+        ? appState.teachers
+            .map(
+              (g) => `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-3">
+                  <div class="font-semibold text-slate-800">${escapeHtml(g.name)}</div>
+                  <div class="text-xs text-slate-500">NIP: ${escapeHtml(g.nip)}</div>
+                </td>
+                <td class="py-2.5 px-3 text-slate-700 text-xs font-medium">${escapeHtml(g.subject)}</td>
+                <td class="py-2.5 px-3 text-right">
+                  <button type="button" onclick="deleteTeacher('${escapeHtml(g.id)}')" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg hover:bg-rose-50 cursor-pointer">
+                    Hapus
+                  </button>
+                </td>
+              </tr>
+            `
+            )
+            .join('')
+        : `<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada data guru</td></tr>`;
+
+      const taskBody = document.getElementById('masterTaskTableBody');
+      taskBody.innerHTML = appState.tasks.length
+        ? appState.tasks
+            .map(
+              (t) => `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-3">
+                  <div class="font-semibold text-slate-800">${escapeHtml(t.name)}</div>
+                  ${t.description ? `<div class="text-xs text-slate-500">${escapeHtml(t.description)}</div>` : ''}
+                </td>
+                <td class="py-2.5 px-3 text-center">
+                  <input type="number" step="0.5" min="0" value="${Number(t.points).toFixed(1)}" onchange="updateTaskPoints('${escapeHtml(t.id)}', this.value)" aria-label="Poin ${escapeHtml(t.name)}" class="w-20 text-center rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold text-amber-800 bg-amber-50/50 focus:border-brand-500 focus:outline-none" />
+                </td>
+                <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                  <button type="button" onclick="openEditTaskModal('${escapeHtml(t.id)}')" class="text-xs font-semibold text-brand-600 hover:text-brand-800 px-2 py-1 rounded-lg hover:bg-brand-50 cursor-pointer mr-1">
+                    Edit
+                  </button>
+                  <button type="button" onclick="deleteTask('${escapeHtml(t.id)}')" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg hover:bg-rose-50 cursor-pointer">
+                    Hapus
+                  </button>
+                </td>
+              </tr>
+            `
+            )
+            .join('')
+        : `<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada jenis tugas tambahan</td></tr>`;
+    }
+
+    /**
+     * Merender tabel rangkuman akumulasi tugas tambahan dan poin per guru
+     */
+    function renderSummaryTable() {
+      const summary = buildTeacherSummary();
+      const tbody = document.getElementById('summaryTableBody');
+      const tfoot = document.getElementById('summaryTableFooter');
+
+      document.getElementById('summarySubtitle').textContent =
+        `${SCHOOL_NAME} • Tahun Ajaran ${appState.academicYear} • Ambang batas ideal: ${IDEAL_MAX_POINTS.toFixed(1)} poin per tahun`;
+
+      if (summary.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data guru untuk dirangkum.</td></tr>`;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = summary
+        .map((row, index) => {
+          const detailBadges = row.assignments.length
+            ? `<div class="divide-y divide-slate-200/70 border border-slate-200/80 rounded-xl bg-slate-50/70 overflow-hidden">
+                ${row.assignments
+                  .map(
+                    (a) => `
+                    <div class="h-11 px-3 flex items-center gap-1.5 text-xs text-slate-800 overflow-hidden">
+                      <span class="font-semibold truncate">${escapeHtml(a.taskName)}</span>
+                      ${a.notes ? `<span class="text-slate-500 truncate">[${escapeHtml(a.notes)}]</span>` : ''}
+                    </div>
+                  `
+                  )
+                  .join('')}
+               </div>`
+            : `<span class="text-xs italic text-slate-400">Belum ada tugas tambahan</span>`;
+
+          const perTaskPointsColumn = row.assignments.length
+            ? `<div class="divide-y divide-amber-200/70 border border-amber-200/80 rounded-xl bg-amber-50/60 overflow-hidden">
+                ${row.assignments
+                  .map(
+                    (a) => `
+                    <div class="h-11 px-2.5 flex items-center justify-center">
+                      <span class="inline-flex items-center justify-center text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg border border-amber-300/70">
+                        ${Number(a.taskPoints).toFixed(1)}
+                      </span>
+                    </div>
+                  `
+                  )
+                  .join('')}
+               </div>`
+            : `<span class="text-xs text-slate-400">-</span>`;
+
+          return `
+            <tr class="hover:bg-slate-50/70 align-top">
+              <td class="py-3.5 px-3 font-medium text-slate-500">${index + 1}</td>
+              <td class="py-3.5 px-3">
+                <div class="font-bold text-slate-900">${escapeHtml(row.teacherName)}</div>
+                <div class="text-xs text-slate-500">${escapeHtml(row.subject)} • NIP: ${escapeHtml(row.nip)}</div>
+              </td>
+              <td class="py-3.5 px-3">${detailBadges}</td>
+              <td class="py-3.5 px-3 text-center">${perTaskPointsColumn}</td>
+              <td class="py-3.5 px-3 text-center font-semibold text-slate-700">${row.taskCount}</td>
+              <td class="py-3.5 px-3 text-center">
+                <span class="inline-block px-3 py-1 rounded-xl font-extrabold text-sm ${
+                  row.totalPoints > IDEAL_MAX_POINTS
+                    ? 'bg-rose-100 text-rose-800'
+                    : row.totalPoints > 0
+                    ? 'bg-brand-100 text-brand-800'
+                    : 'bg-slate-100 text-slate-500'
+                }">
+                  ${row.totalPoints.toFixed(1)}
+                </span>
+              </td>
+              <td class="py-3.5 px-3 text-center">
+                <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full border ${row.statusClass}">
+                  ${escapeHtml(row.statusLabel)}
+                </span>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      const grandTotalTasks = summary.reduce((sum, r) => sum + r.taskCount, 0);
+      const grandTotalPoints = summary.reduce((sum, r) => sum + r.totalPoints, 0);
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="4" class="py-3.5 px-3 text-right uppercase text-xs tracking-wider">Total Keseluruhan Tahun Ajaran ${escapeHtml(appState.academicYear)}</td>
+          <td class="py-3.5 px-3 text-center">${grandTotalTasks} Tugas</td>
+          <td class="py-3.5 px-3 text-center text-brand-800 text-base">${grandTotalPoints.toFixed(1)} Poin</td>
+          <td class="py-3.5 px-3 text-center text-xs text-slate-600">${summary.length} Guru</td>
+        </tr>
+      `;
+    }
+
+    /**
+     * Mengunduh rangkuman tugas tambahan & poin dalam format CSV (kompatibel Excel & Google Sheets)
+     */
+    function downloadSummaryCSV() {
+      try {
+        const summary = buildTeacherSummary();
+        const headers = [
+          'No',
+          'Tahun Ajaran',
+          'Nama Guru',
+          'NIP',
+          'Mata Pelajaran',
+          'Rincian Tugas Tambahan',
+          'Poin Per Tugas',
+          'Jumlah Tugas',
+          'Total Poin Beban Kerja',
+          'Status Beban'
+        ];
+
+        const rows = summary.map((row, idx) => {
+          const rincian = row.assignments.length
+            ? row.assignments
+                .map((a) => `${a.taskName}${a.notes ? ' (' + a.notes + ')' : ''}`)
+                .join('; ')
+            : 'Belum ada tugas tambahan';
+
+          const poinPerTugas = row.assignments.length
+            ? row.assignments
+                .map((a) => `${Number(a.taskPoints).toFixed(1)}`)
+                .join('; ')
+            : '-';
+
+          return [
+            idx + 1,
+            SCHOOL_NAME,
+            appState.academicYear,
+            row.teacherName,
+            row.nip,
+            row.subject,
+            rincian,
+            poinPerTugas,
+            row.taskCount,
+            row.totalPoints.toFixed(1),
+            row.statusLabel
+          ];
+        });
+
+        // Menambahkan BOM UTF-8 agar karakter Indonesia terbaca sempurna di Microsoft Excel
+        const csvContent =
+          '\uFEFF' +
+          [headers, ...rows]
+            .map((line) =>
+              line
+                .map((cell) => {
+                  const text = String(cell ?? '').replace(/"/g, '""');
+                  return `"${text}"`;
+                })
+                .join(',')
+            )
+            .join('\r\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const safeYear = appState.academicYear.replace(/[^a-zA-Z0-9_-]/g, '-');
+        triggerFileDownload(blob, `rangkuman-tugas-tambahan-guru-${safeYear}.csv`);
+        showToast('File CSV rangkuman tugas tambahan berhasil diunduh.');
+      } catch (err) {
+        console.error('Gagal mengunduh CSV:', err);
+        showToast('Terjadi kesalahan saat mengunduh CSV.', 'error');
+      }
+    }
+
+    /**
+     * Mengunduh rangkuman tugas tambahan & poin dalam format JSON terstruktur
+     */
+    function downloadSummaryJSON() {
+      try {
+        const summary = buildTeacherSummary();
+        const payload = {
+          generatedAt: new Date().toISOString(),
+          schoolName: SCHOOL_NAME,
+          unit: 'Wakil Kepala Sekolah Bidang Kurikulum',
+          academicYear: appState.academicYear,
+          idealMaxPoints: IDEAL_MAX_POINTS,
+          totalTeachers: summary.length,
+          totalAssignments: summary.reduce((s, r) => s + r.taskCount, 0),
+          totalPoints: Number(summary.reduce((s, r) => s + r.totalPoints, 0).toFixed(1)),
+          rekapitulasiGuru: summary.map((r) => ({
+            namaGuru: r.teacherName,
+            nip: r.nip,
+            mataPelajaran: r.subject,
+            jumlahTugas: r.taskCount,
+            totalPoin: r.totalPoints,
+            statusBeban: r.statusLabel,
+            daftarTugas: r.assignments.map((a) => ({
+              jenisTugas: a.taskName,
+              poin: Number(a.taskPoints),
+              keterangan: a.notes || ''
+            }))
+          }))
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const safeYear = appState.academicYear.replace(/[^a-zA-Z0-9_-]/g, '-');
+        triggerFileDownload(blob, `rangkuman-tugas-tambahan-guru-${safeYear}.json`);
+        showToast('File JSON rangkuman berhasil diunduh.');
+      } catch (err) {
+        console.error('Gagal mengunduh JSON:', err);
+        showToast('Terjadi kesalahan saat mengunduh JSON.', 'error');
+      }
+    }
+
+    /**
+     * Memicu unduhan berkas di peramban
+     */
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /**
+     * Pergantian tahun ajaran aktif
+     */
+    function handleAcademicYearChange() {
+      appState.academicYear = document.getElementById('academicYearSelect').value;
+      saveStateLocally();
+      renderAll();
+      showToast(`Tahun ajaran diubah ke ${appState.academicYear}.`);
+    }
+
+    /**
+     * Navigasi tab utama
+     */
+    function switchTab(tabName) {
+      const tabs = ['mapping', 'master', 'summary'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tabBtn${capitalize(t)}`);
+        const content = document.getElementById(`tabContent${capitalize(t)}`);
+        const isActive = t === tabName;
+
+        content.classList.toggle('hidden', !isActive);
+        if (isActive) {
+          btn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white shadow-sm transition cursor-pointer';
+        } else {
+          btn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer';
+        }
+      });
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    /**
+     * Membuka & menutup modal konfigurasi Google Spreadsheet
+     */
+    function openSpreadsheetModal() {
+      document.getElementById('sheetWebAppUrlInput').value = appState.sheetWebAppUrl || '';
+      document.getElementById('spreadsheetModal').classList.remove('hidden');
+    }
+
+    function closeSpreadsheetModal() {
+      document.getElementById('spreadsheetModal').classList.add('hidden');
+    }
+
+    function saveSpreadsheetConfig() {
+      const urlVal = document.getElementById('sheetWebAppUrlInput').value.trim();
+      if (urlVal && !urlVal.startsWith('https://')) {
+        showToast('URL Google Apps Script harus diawali dengan https://', 'warning');
+        return;
+      }
+
+      appState.sheetWebAppUrl = urlVal;
+      saveStateLocally();
+      updateSyncBadge();
+      closeSpreadsheetModal();
+
+      if (urlVal) {
+        syncWithSpreadsheet();
+      } else {
+        showToast('URL Spreadsheet dikosongkan. Menggunakan mode penyimpanan lokal.');
+      }
+    }
+
+    /**
+     * Menyalin template kode Google Apps Script ke clipboard
+     */
+    function copyAppsScriptCode() {
+      const codeText = document.getElementById('appsScriptCodeBlock').textContent;
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = codeText;
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Kode Google Apps Script berhasil disalin.');
+      } catch (err) {
+        showToast('Gagal menyalin kode otomatis. Silakan blok dan salin manual.', 'warning');
+      }
+      document.body.removeChild(tempTextarea);
+    }
+
+    /**
+     * Sinkronisasi data dengan backend Google Spreadsheet (POST data terkini)
+     */
+    async function syncWithSpreadsheet() {
+      saveStateLocally();
+
+      if (!appState.sheetWebAppUrl) {
+        showToast('Data tersimpan di mode lokal. Klik "Backend Spreadsheet" untuk menghubungkan Google Sheets.');
+        return;
+      }
+
+      const icon = document.getElementById('syncIcon');
+      icon.classList.add('animate-spin');
+
+      try {
+        const payload = {
+          updatedAt: new Date().toISOString(),
+          schoolName: SCHOOL_NAME,
+          academicYear: appState.academicYear,
+          academicYears: sortAcademicYears(appState.academicYears || DEFAULT_STATE.academicYears),
+          teachers: appState.teachers,
+          tasks: appState.tasks,
+          assignments: appState.assignments,
+          summary: buildTeacherSummary()
+        };
+
+        // Menggunakan mode no-cors agar kompatibel dengan endpoint Google Apps Script Web App
+        // serta menyertakan seluruh daftar tahun ajaran, master data, dan pemetaan terbaru
+        await fetch(appState.sheetWebAppUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        appState.lastSyncedAt = new Date().toISOString();
+        saveStateLocally();
+        updateSyncBadge();
+        showToast('Seluruh input data berhasil dikirim & disinkronkan ke Google Spreadsheet.');
+      } catch (err) {
+        console.error('Gagal sinkronisasi ke Spreadsheet:', err);
+        showToast('Gagal terhubung ke Spreadsheet. Periksa URL Web App dan koneksi internet.', 'error');
+      } finally {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    // Inisialisasi aplikasi saat halaman siap
+    function initApp() {
+      try {
+        renderAll();
+      } catch (err) {
+        console.error('Gagal menginisialisasi aplikasi:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
