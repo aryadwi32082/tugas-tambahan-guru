@@ -622,6 +622,7 @@ function doPost(e) {
     const STORAGE_KEY = 'kurikulum_tugas_tambahan_v2';
     const START_ACADEMIC_YEAR = '2027/2028';
     const IDEAL_MAX_POINTS = 12.0; // Ambang batas poin beban kerja ideal per tahun ajaran
+    const PERMANENT_SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbycbx_msxndtst6Fx6qz7apjyeWO4-A4zVh3ZE4RybGqtxhNUwb4s4_xTRVn3eMMZ6W/exec';
 
     /**
      * Data awal (seed) untuk memudahkan Wakasek Kurikulum langsung mencoba
@@ -630,7 +631,7 @@ function doPost(e) {
       schoolName: SCHOOL_NAME,
       academicYear: START_ACADEMIC_YEAR,
       academicYears: ['2027/2028', '2028/2029'],
-      sheetWebAppUrl: '',
+      sheetWebAppUrl: PERMANENT_SHEET_WEB_APP_URL,
       lastSyncedAt: null,
       teachers: [
         { id: 'g-1', name: 'Drs. Bambang Sutrisno, M.Pd.', nip: '197504122005011004', subject: 'Matematika' },
@@ -703,7 +704,7 @@ function doPost(e) {
           schoolName: parsed.schoolName || SCHOOL_NAME,
           academicYear: activeYear,
           academicYears: sortAcademicYears(years),
-          sheetWebAppUrl: parsed.sheetWebAppUrl || '',
+          sheetWebAppUrl: PERMANENT_SHEET_WEB_APP_URL,
           lastSyncedAt: parsed.lastSyncedAt || null,
           teachers: Array.isArray(parsed.teachers) ? parsed.teachers : structuredCloneSafe(DEFAULT_STATE.teachers),
           tasks: Array.isArray(parsed.tasks) ? parsed.tasks : structuredCloneSafe(DEFAULT_STATE.tasks),
@@ -935,10 +936,11 @@ function doPost(e) {
      */
     function updateSyncBadge() {
       const badge = document.getElementById('syncStatusBadge');
-      if (appState.sheetWebAppUrl) {
+      const activeUrl = appState.sheetWebAppUrl || PERMANENT_SHEET_WEB_APP_URL;
+      if (activeUrl) {
         const timeText = appState.lastSyncedAt
           ? `Sync ${new Date(appState.lastSyncedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`
-          : 'Sheets Terhubung';
+          : 'Sheets Permanen';
         badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-100 border border-emerald-300/40';
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-300"></span>${escapeHtml(timeText)}`;
       } else {
@@ -1588,8 +1590,26 @@ function doPost(e) {
      * Membuka & menutup modal konfigurasi Google Spreadsheet
      */
     function openSpreadsheetModal() {
-      document.getElementById('sheetWebAppUrlInput').value = appState.sheetWebAppUrl || '';
+      document.getElementById('sheetWebAppUrlInput').value = appState.sheetWebAppUrl || PERMANENT_SHEET_WEB_APP_URL;
       document.getElementById('spreadsheetModal').classList.remove('hidden');
+    }
+
+    function closeSpreadsheetModal() {
+      document.getElementById('spreadsheetModal').classList.add('hidden');
+    }
+
+    function saveSpreadsheetConfig() {
+      const urlVal = document.getElementById('sheetWebAppUrlInput').value.trim() || PERMANENT_SHEET_WEB_APP_URL;
+      if (!urlVal.startsWith('https://')) {
+        showToast('URL Google Apps Script harus diawali dengan https://', 'warning');
+        return;
+      }
+
+      appState.sheetWebAppUrl = urlVal;
+      saveStateLocally();
+      updateSyncBadge();
+      closeSpreadsheetModal();
+      syncWithSpreadsheet();
     }
 
     function closeSpreadsheetModal() {
@@ -1638,11 +1658,8 @@ function doPost(e) {
      */
     async function syncWithSpreadsheet() {
       saveStateLocally();
-
-      if (!appState.sheetWebAppUrl) {
-        showToast('Data tersimpan di mode lokal. Klik "Backend Spreadsheet" untuk menghubungkan Google Sheets.');
-        return;
-      }
+      const targetUrl = appState.sheetWebAppUrl || PERMANENT_SHEET_WEB_APP_URL;
+      appState.sheetWebAppUrl = targetUrl;
 
       const icon = document.getElementById('syncIcon');
       icon.classList.add('animate-spin');
@@ -1661,7 +1678,7 @@ function doPost(e) {
 
         // Menggunakan mode no-cors agar kompatibel dengan endpoint Google Apps Script Web App
         // serta menyertakan seluruh daftar tahun ajaran, master data, dan pemetaan terbaru
-        await fetch(appState.sheetWebAppUrl, {
+        await fetch(targetUrl, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
